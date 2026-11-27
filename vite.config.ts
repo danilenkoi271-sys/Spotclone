@@ -6,6 +6,6 @@ export default defineConfig({
   server: { host: "::", port: 8080 },
   plugins: [react()],
   test: {
-    include: ["src/**/*.test.ts", "supabase/functions/_shared/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "supabase/functions/**/*.test.ts"],
   },
 });
