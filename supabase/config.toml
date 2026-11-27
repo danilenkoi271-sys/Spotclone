@@ -1,0 +1,5 @@
+project_id = "spotclone"
+
+# Public site, no accounts yet -> no JWT required to call the function.
+[functions.estimate-odds]
+verify_jwt = false
