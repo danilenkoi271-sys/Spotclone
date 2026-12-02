@@ -1,5 +1,7 @@
-project_id = "spotclone"
+# Lovable / Supabase will fill in the real project_id when you connect your project.
+project_id = "private-homescreen"
 
-# Public site, no accounts yet -> no JWT required to call the function.
-[functions.estimate-odds]
+# Functions verify the caller themselves (see _shared/auth.ts), because the `unlock` function must be
+# callable before anyone has a session and Google's OAuth redirect can't send a JWT.
+[functions.unlock]
 verify_jwt = false

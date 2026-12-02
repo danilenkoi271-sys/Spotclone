@@ -1,0 +1,24 @@
+.statusbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: calc(var(--safe-top) + 46px);
+  padding: calc(var(--safe-top) + 14px) 26px 0 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-icons {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+}

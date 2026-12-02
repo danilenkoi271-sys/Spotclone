@@ -1,49 +1,90 @@
-# Spotclone
+# Private Home Screen
 
-Type any event → AI estimates the odds → a 35% house edge is applied → you get a YES/NO bet card.
-Fake $10 balance that resets on every refresh. No accounts yet.
+A private, single-user website that looks and feels like an iPhone home screen and works in any phone or
+tablet browser. React 18 + Vite + TypeScript on the front, Supabase (Auth, Postgres, Storage, Edge Functions)
+behind it.
 
-## How the odds work
+> **Build status:** lock screen ✅ · home screen ⏳ · Mail ⏳ · Photos ⏳ · Notes ⏳
+> This README grows with each part. Sections marked ⏳ are added when that part is built.
 
-1. **Resolve** – Gemini rewrites the text into a precise YES/NO question with a deadline and resolution source
-   (harmful / unsettleable bets are refused).
-2. **Retrieve** – free, keyless evidence: Google News RSS + Wikipedia (`supabase/functions/_shared/retrieve.ts`).
-   (Gemini's built-in Google Search grounding is paid-only, so we fetch the evidence ourselves.)
-3. **Forecast** – 3 independent Gemini forecasters see the same evidence but use different lenses
-   (base rates, current evidence, devil's advocate, status quo, pre-mortem).
-4. **Aggregate** – trimmed log-odds mean; shrinks toward 50% when forecasters disagree; clamped to 2-98%
-   (`supabase/functions/_shared/aggregate.ts`).
-5. **House edge** – `multiplier = 0.65 / P(side)`, floored to 2 decimals (`src/lib/odds.ts`).
-   A perfectly calibrated bettor gets back ~65c per $1. Change `HOUSE_EDGE` to tune it.
+## How the lock works (and why it isn't a cookie)
 
-> No forecaster can promise accuracy on arbitrary questions. Headline-level evidence plus a free model is
-> weaker than a paid model with real search. Measure it: log each estimate, resolve it later, and compute the
-> Brier score before trusting it with anything real.
+1. You type your password. The browser sends it over HTTPS to the `unlock` Edge Function.
+2. The function checks it against an **argon2id hash** held in the `PASSWORD_HASH` secret. The password itself
+   is never stored, logged or returned, and the hash never reaches the browser.
+3. **5 wrong tries from one address → locked for 15 minutes** (counted in Postgres; a looser global limit
+   backs it up against address-rotation). While locked, even the correct password is refused.
+4. On success the function issues a real **Supabase Auth session** for the one owner account, valid for
+   **30 days**. The 30-day limit is stamped into the account's server-controlled `app_metadata`, and every
+   database policy checks it, so it can't be extended from the browser.
+5. **Lock** (Settings, added in the home-screen step) revokes the session on every device.
 
-## Run on Lovable (free)
+**Why not an httpOnly cookie?** The site (e.g. `your-app.lovable.app`) and the Supabase functions
+(`xyz.supabase.co`) are different sites. iPhone Safari blocks cross-site cookies, so a cookie set by the
+function would silently not stick on a phone. A Supabase session token works everywhere. It also means
+Row Level Security can use `auth.uid()` directly, as you asked.
 
-1. Get a free key at https://aistudio.google.com/apikey (Google account, no card).
-2. Import this GitHub repo into Lovable and connect Supabase (or Lovable Cloud). That sets
-   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
-3. Tell Lovable: "Deploy the `estimate-odds` edge function in `supabase/functions` and add a secret named
-   `GEMINI_API_KEY`", then paste the key when asked.
-4. Refresh the site. The yellow "Demo mode" banner disappears once the backend is connected.
+## Setup
 
-Without steps 2-4 the site still runs in **demo mode** with a crude placeholder estimator and a visible warning.
+### 1. Create the Supabase project
+Create a project at [supabase.com](https://supabase.com) (the free plan is fine). Note the **Project URL**
+and the **anon / publishable key** (Project Settings → API).
 
-Free-tier limits: ~10 requests/min, and each search uses 4 (1 resolver + 3 forecasters), so about 2 searches a
-minute. If you hit it the site says so. Note that Google may use free-tier prompts to improve its products, so
-don't send anything private.
+If you're using Lovable: connect Supabase from Lovable's *Integrations* panel. It sets the two `VITE_` variables
+for you.
 
-## Local dev
+### 2. Turn off public sign-ups
+Authentication → Sign In / Providers → **disable "Allow new users to sign up"**. The only account is the owner,
+which the `unlock` function creates for you; nobody else needs to register.
 
-```
+### 3. Run the database migrations
+Run every file in `supabase/migrations/` in order (SQL Editor → paste → Run), or `supabase db push` if you use
+the CLI. Lovable applies them from its Supabase panel.
+
+### 4. Deploy the Edge Function
+`supabase functions deploy unlock --no-verify-jwt` (or ask Lovable: *"deploy the functions in
+`supabase/functions`"*). `supabase/config.toml` already marks it as not requiring a JWT, since you have no
+session before you unlock.
+
+### 5. Set your password (the hash secret)
+**Do this on your own computer, in a terminal. Don't paste your password into a chat or a file.**
+
+```bash
 npm install
-npm run dev        # http://localhost:8080
-npm test           # odds math + aggregation
+npm run set-password
 ```
 
-## Abuse note
+It asks for the password twice with hidden input and prints an argon2id hash. Nothing is written to disk.
+Copy the hash into Supabase → Edge Functions → **Secrets** → `PASSWORD_HASH`.
 
-The function is public (no accounts yet), so anyone with the URL can burn your free quota. Add rate limiting /
-accounts before sharing widely.
+Also add the secret `ALLOWED_ORIGIN` = your site's URL (e.g. `https://your-app.lovable.app`) so only your site
+can call the function from a browser.
+
+> **Tip for phones:** the lock screen has a numeric keypad, so choose a **numeric PIN of 8+ digits** if you
+> want to unlock from a phone. Letters can only be typed on a hardware keyboard.
+
+### 6. Environment variables
+See `.env.example`. Frontend: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. Everything else is an
+Edge Function secret and must never go in the frontend or in git. The service-role key is injected into Edge
+Functions by Supabase and is never used in the browser.
+
+### 7. Run locally
+```bash
+cp .env.example .env.local   # fill in the two VITE_ values
+npm run dev                  # http://localhost:8080
+npm test                     # unlock / rate-limit logic
+```
+
+### 8. Deploy
+- **Lovable:** give it this repo and tell it to publish. Security headers can't be configured on Lovable, so
+  the production build embeds a strict Content-Security-Policy `<meta>` tag (HTTPS-only, no third-party
+  scripts, connections only to Supabase).
+- **Vercel / Netlify:** import the GitHub repo; build command `npm run build`, output `dist`. `vercel.json` and
+  `public/_headers` add HSTS, a strict CSP, `X-Frame-Options: DENY`, `no-referrer`, and more.
+
+## Security notes
+- Row Level Security is enabled on every table. Tables with no policy (`app_owner`, `unlock_attempts`) are
+  reachable only from Edge Functions.
+- Only the public anon key is in the browser.
+- The password and hash are never in git, logs, or responses (a unit test asserts the responses).
+- The site sends `noindex` and `no-referrer`.

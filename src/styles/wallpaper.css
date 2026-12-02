@@ -1,0 +1,76 @@
+/* Dark blurred gradient wallpaper: navy -> slate -> near-black, with a soft light glow on the right.
+   Built from a few big blurred blobs that drift very slowly (transform only, so it stays on the GPU). */
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(176deg, #10164a 0%, #1b2561 20%, #46587f 50%, #2a3b5c 72%, #0b0f1d 100%);
+}
+
+.wp-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  will-change: transform;
+}
+
+/* soft light glow on the right */
+.wp-glow {
+  width: 92vmax;
+  height: 58vmax;
+  right: -42vmax;
+  top: 26%;
+  background: radial-gradient(closest-side, rgba(247, 250, 253, 1), rgba(214, 226, 238, 0.78) 38%, rgba(170, 192, 212, 0.3) 70%, transparent 100%);
+  animation: wp-drift-a 28s ease-in-out infinite alternate;
+}
+
+/* near-black wedge sweeping in from the lower right */
+.wp-dark {
+  width: 70vmax;
+  height: 40vmax;
+  right: -30vmax;
+  top: 54%;
+  background: radial-gradient(closest-side, #03050a 55%, transparent 100%);
+  transform: rotate(-32deg);
+  animation: wp-drift-b 34s ease-in-out infinite alternate;
+}
+
+/* cool steel blue pooling bottom-left */
+.wp-steel {
+  width: 80vmax;
+  height: 46vmax;
+  left: -42vmax;
+  bottom: -14vmax;
+  background: radial-gradient(closest-side, rgba(140, 182, 205, 1), rgba(96, 132, 162, 0.55) 55%, transparent 100%);
+  animation: wp-drift-c 31s ease-in-out infinite alternate;
+}
+
+/* deep navy at the top */
+.wp-navy {
+  width: 110vmax;
+  height: 50vmax;
+  left: -30vmax;
+  top: -26vmax;
+  background: radial-gradient(closest-side, rgba(14, 18, 66, 0.98), transparent 100%);
+  animation: wp-drift-b 40s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes wp-drift-a {
+  from { transform: translate3d(0, 0, 0) rotate(-6deg) scale(1); }
+  to   { transform: translate3d(-10vmax, -6vmax, 0) rotate(8deg) scale(1.12); }
+}
+@keyframes wp-drift-b {
+  from { transform: translate3d(0, 0, 0) rotate(-32deg) scale(1); }
+  to   { transform: translate3d(-6vmax, -5vmax, 0) rotate(-24deg) scale(1.1); }
+}
+@keyframes wp-drift-c {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(9vmax, -5vmax, 0) scale(1.14); }
+}
+
+/* very light vignette keeps white text legible everywhere */
+.wp-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 40%, rgba(2, 4, 10, 0.38) 100%);
+}

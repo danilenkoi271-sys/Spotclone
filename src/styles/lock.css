@@ -1,0 +1,205 @@
+.lock {
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(var(--safe-top) + 58px);
+  padding-bottom: calc(var(--safe-bottom) + 26px);
+  will-change: transform, opacity, filter;
+}
+
+.lock-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.lock-icon {
+  margin-bottom: 14px;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.25));
+}
+
+.lock-date {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  opacity: 0.92;
+}
+
+.lock-time {
+  font-size: 92px;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -2px;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.28);
+}
+
+.lock-form {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* password field */
+.pw-wrap {
+  width: min(300px, 78%);
+}
+.pw-field {
+  position: relative;
+  width: 100%;
+  height: 56px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  backdrop-filter: blur(26px) saturate(1.4);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background 0.25s, border-color 0.25s;
+}
+.pw-field.is-wrong {
+  background: rgba(255, 69, 58, 0.24);
+  border-color: rgba(255, 105, 97, 0.55);
+}
+
+.pw-placeholder {
+  font-size: 18px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: -0.2px;
+}
+
+.pw-dots {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+}
+
+.pw-dot {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  flex: none;
+}
+
+/* transparent but real, so it's focusable and works with keyboards / password managers */
+.pw-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  text-align: center;
+  font-size: 16px; /* 16px stops iOS zooming in on focus */
+  border-radius: 28px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.pw-field:focus-within {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.lock-msg {
+  min-height: 40px;
+  padding: 12px 24px 0;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.3;
+}
+.msg-error {
+  display: inline-block;
+  color: #ffb4ad;
+}
+
+/* keypad */
+.keypad {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 78px);
+  gap: 16px 22px;
+  justify-content: center;
+  transition: opacity 0.3s;
+}
+.keypad.is-busy {
+  opacity: 0.55;
+}
+.keypad > div {
+  display: flex;
+  justify-content: center;
+}
+
+.key {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: opacity 0.2s;
+  touch-action: manipulation;
+}
+.key:disabled {
+  cursor: default;
+}
+.key-num {
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.5px;
+}
+.key-sub {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+  margin-top: 3px;
+  opacity: 0.8;
+  height: 10px;
+}
+.key-go {
+  background: rgba(10, 132, 255, 0.55);
+  border-color: rgba(120, 190, 255, 0.35);
+}
+.key-go:disabled {
+  background: var(--glass);
+  opacity: 0.4;
+}
+.key-ghost {
+  background: transparent;
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.key-ghost:disabled {
+  opacity: 0.3;
+}
+
+@media (max-height: 700px) {
+  .lock { padding-top: calc(var(--safe-top) + 36px); }
+  .lock-time { font-size: 72px; }
+  .key { width: 68px; height: 68px; }
+  .keypad { grid-template-columns: repeat(3, 68px); gap: 12px 20px; }
+  .key-num { font-size: 30px; }
+}
